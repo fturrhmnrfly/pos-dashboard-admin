@@ -177,6 +177,36 @@
                 background: var(--dark-border);
             }
 
+            .cash-input {
+                width: 100%;
+                padding: 10px 12px;
+                background: var(--light-bg);
+                border: 1px solid var(--light-border);
+                border-radius: 8px;
+                font-size: 14px;
+                color: var(--light-text-primary);
+            }
+
+            body.dark .cash-input {
+                background: var(--dark-bg);
+                border-color: var(--dark-border);
+                color: var(--dark-text-primary);
+            }
+
+            .cash-summary {
+                background: var(--light-bg);
+                padding: 15px;
+                border-radius: 8px;
+                margin-top: 15px;
+                color: var(--light-text-primary);
+            }
+
+            body.dark .cash-summary {
+                background: var(--dark-card);
+                color: var(--dark-text-primary);
+                border: 1px solid var(--dark-border);
+            }
+
             .empty-cart {
                 display: flex;
                 flex-direction: column;
@@ -252,9 +282,9 @@
         <div id="cashPayment" style="display: none; margin: 20px 0;">
             <div class="form-group">
                 <label for="cashAmount">Jumlah Uang yang Diterima (Rp)</label>
-                <input type="number" id="cashAmount" min="0" oninput="calculateChange()">
+                <input type="number" id="cashAmount" min="0" oninput="calculateChange()" class="cash-input">
             </div>
-            <div style="background: var(--light-bg); padding: 15px; border-radius: 8px; margin-top: 15px;">
+            <div class="cash-summary">
                 <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
                     <span>Total:</span>
                     <span id="cashTotal">Rp 0</span>

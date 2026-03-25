@@ -4,14 +4,60 @@
 function toggleSidebar() {
     if (window.innerWidth <= 768) {
         const sidebar = document.getElementById('sidebar');
-        sidebar.classList.toggle('open');
+        const body = document.body;
+        const isOpen = sidebar.classList.toggle('open');
         
-        // Close sidebar when clicking outside
-        document.addEventListener('click', function(event) {
-            if (!sidebar.contains(event.target) && event.target.closest('.navbar button') === null) {
+        if (isOpen) {
+            body.classList.add('sidebar-backdrop');
+        } else {
+            body.classList.remove('sidebar-backdrop');
+        }
+    }
+}
+
+// Close sidebar when clicking outside
+document.addEventListener('click', function(event) {
+    if (window.innerWidth <= 768) {
+        const sidebar = document.getElementById('sidebar');
+        const toggleBtn = document.querySelector('.navbar button[onclick="toggleSidebar()"]');
+        
+        if (sidebar && sidebar.classList.contains('open')) {
+            if (!sidebar.contains(event.target) && !toggleBtn?.contains(event.target)) {
                 sidebar.classList.remove('open');
+                document.body.classList.remove('sidebar-backdrop');
             }
-        });
+        }
+    }
+});
+
+// Close sidebar on touch/swipe
+let touchStartX = 0;
+let touchEndX = 0;
+
+document.addEventListener('touchstart', (e) => {
+    touchStartX = e.changedTouches[0].screenX;
+}, false);
+
+document.addEventListener('touchend', (e) => {
+    touchEndX = e.changedTouches[0].screenX;
+    handleSwipe();
+}, false);
+
+function handleSwipe() {
+    if (window.innerWidth <= 768) {
+        const sidebar = document.getElementById('sidebar');
+        const swipeThreshold = 50;
+        
+        // Swipe from left to right (open)
+        if (touchEndX - touchStartX > swipeThreshold) {
+            sidebar?.classList.add('open');
+            document.body.classList.add('sidebar-backdrop');
+        }
+        // Swipe from right to left (close)
+        if (touchStartX - touchEndX > swipeThreshold) {
+            sidebar?.classList.remove('open');
+            document.body.classList.remove('sidebar-backdrop');
+        }
     }
 }
 

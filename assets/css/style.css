@@ -119,8 +119,10 @@ body {
     background: linear-gradient(135deg, #3F465C 0%, #2D3748 100%);
     color: white;
     height: 100vh;
+    max-height: 100vh;
     padding: 24px 16px;
     overflow-y: auto;
+    overflow-x: hidden;
     box-shadow: 4px 0 12px rgba(0, 0, 0, 0.15);
     transition: var(--transition);
     position: fixed;
@@ -129,6 +131,8 @@ body {
     z-index: 1000;
     display: flex;
     flex-direction: column;
+    box-sizing: border-box;
+    -webkit-overflow-scrolling: touch;
 }
 
 .sidebar h2 {
@@ -149,6 +153,11 @@ body {
     gap: 4px;
     margin-bottom: 20px;
     flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 8px;
+    margin-right: -8px;
+    -webkit-overflow-scrolling: touch;
 }
 
 .sidebar a {
@@ -1343,6 +1352,19 @@ body.dark .card-icon.danger {
 
 /* Tablet (768px - 1024px) */
 @media (max-width: 1024px) {
+    .sidebar ul {
+        flex: 0 0 auto;
+        overflow-y: visible;
+        margin-bottom: 16px;
+    }
+
+    .btn-logout-sidebar {
+        margin-top: 0;
+        position: sticky;
+        bottom: 0;
+        flex-shrink: 0;
+    }
+
     .content {
         padding: 28px 24px;
     }
@@ -1383,13 +1405,41 @@ body.dark .card-icon.danger {
         position: fixed;
         left: -280px;
         height: 100vh;
-        z-index: 999;
-        transition: var(--transition);
+        max-height: 100vh;
+        z-index: 9999;
+        transition: left 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
+        top: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        box-sizing: border-box;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 20px;
     }
 
     .sidebar.open {
         left: 0;
-        box-shadow: 4px 0 12px rgba(0, 0, 0, 0.2);
+        box-shadow: 4px 0 12px rgba(0, 0, 0, 0.3);
+    }
+
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease, visibility 0.3s ease;
+        z-index: 9998;
+        pointer-events: none;
+    }
+
+    body.sidebar-backdrop::before {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
     }
 
     .main {
@@ -1491,10 +1541,36 @@ body.dark .card-icon.danger {
     .navbar {
         padding: 12px 16px;
     }
+
+    .table-container {
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+        display: table;
+        min-width: 100%;
+    }
+
+    th, td {
+        padding: 12px 10px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    th {
+        font-size: 10px;
+    }
 }
 
 /* Mobile Small (max-width 480px) */
 @media (max-width: 480px) {
+    .sidebar {
+        width: min(280px, 88vw);
+        left: min(-280px, -88vw);
+    }
+
     .content {
         padding: 18px 14px;
     }
@@ -1571,6 +1647,29 @@ body.dark .card-icon.danger {
         width: 44px;
         height: 44px;
         font-size: 18px;
+    }
+
+    .table-container {
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        margin-bottom: 24px;
+    }
+
+    table {
+        display: table;
+        min-width: 100%;
+    }
+
+    th, td {
+        padding: 10px 8px;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    th {
+        font-size: 9px;
+        letter-spacing: 0.5px;
     }
 }
 
