@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Products - POS Admin Dashboard">
+    <title>Products | POS Admin</title>
+    <link rel="stylesheet" href="./assets/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+</head>
+<body>
+
+<div class="sidebar" id="sidebar">
+    <h2>📊 Admin Panel</h2>
+    <ul>
+        <li><a href="index.html">📈 Dashboard</a></li>
+        <li><a href="pos.html">🛒 POS</a></li>
+        <li><a href="products.html" class="active">📦 Products</a></li>
+        <li><a href="users.html">👥 Users</a></li>
+        <li><a href="transaction.html">💳 Transactions</a></li>
+    </ul>    <button onclick="handleLogout()" class="btn-logout-sidebar">🚪 Logout</button></div>
+
+<div class="main">
+    <div class="navbar">
+        <div style="display: flex; gap: 10px;">
+            <button onclick="toggleSidebar()" class="hidden-desktop" title="Toggle Sidebar">☰</button>
+            <button onclick="toggleDarkMode()" title="Dark Mode">🌙</button>
+        </div>
+    </div>
+
+    <div class="content">
+        <h1>Produk</h1>
+
+        <div class="action-buttons">
+            <button class="btn btn-primary" onclick="openAddProduct()">➕ Tambah Produk</button>
+        </div>
+
+        <div class="search-bar">
+            <input 
+                type="text" 
+                id="searchInput" 
+                placeholder="Cari produk berdasarkan nama..." 
+                onkeyup="filterProducts()"
+            >
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nama Produk</th>
+                        <th>Harga</th>
+                        <th>Stok</th>
+                        <th>Kategori</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="productTable">
+                    <!-- Filled by JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Add/Edit Product -->
+<style>
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.5);
+        backdrop-filter: blur(2px);
+        justify-content: center;
+        align-items: center;
+    }
+    .modal.show { display: flex !important; }
+    .modal-content {
+        background-color: var(--light-bg);
+        padding: 30px;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+    body.dark .modal-content {
+        background-color: var(--dark-card);
+    }
+    .modal-content h2 {
+        margin-top: 0;
+        color: var(--light-text-primary);
+    }
+    body.dark .modal-content h2 {
+        color: var(--dark-text-primary);
+    }
+    .modal-close {
+        float: right;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+        color: var(--light-text-secondary);
+    }
+    body.dark .modal-close {
+        color: var(--dark-text-secondary);
+    }
+    .modal-buttons {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+    }
+    .modal-buttons button {
+        flex: 1;
+    }
+</style>
+
+<div id="productModal" class="modal">
+    <div class="modal-content">
+        <span class="modal-close" onclick="closeProductModal()">&times;</span>
+        <h2 id="modalTitle">Tambah Produk</h2>
+        
+        <form id="productForm">
+            <div class="form-group">
+                <label for="productName">Nama Produk</label>
+                <input type="text" id="productName" required>
+            </div>
+            <div class="form-group">
+                <label for="productPrice">Harga</label>
+                <input type="number" id="productPrice" required min="0">
+            </div>
+            <div class="form-group">
+                <label for="productStock">Stok</label>
+                <input type="number" id="productStock" required min="0">
+            </div>
+            <div class="form-group">
+                <label for="productCategory">Kategori</label>
+                <select id="productCategory" required>
+                    <option value="">Pilih Kategori</option>
+                    <option value="Minuman">Minuman</option>
+                    <option value="Makanan">Makanan</option>
+                    <option value="Snack">Snack</option>
+                    <option value="Lainnya">Lainnya</option>
+                </select>
+            </div>
+            
+            <div class="modal-buttons">
+                <button type="button" class="btn btn-outline" onclick="closeProductModal()">Batal</button>
+                <button type="submit" class="btn btn-primary">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="./assets/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    renderProducts();
+});
+
+function renderProducts() {
+    const products = ProductsDB.getAll();
+    const tbody = document.getElementById('productTable');
+    tbody.innerHTML = '';
+
+    if (products.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 30px;">Belum ada produk. Tambahkan produk baru!</td></tr>';
+        return;
+    }
+
+    products.forEach(product => {
+        const status = product.stock > 20 ? 'Tersedia' : product.stock > 0 ? 'Stok Terbatas' : 'Habis';
+        const statusBadge = product.stock > 20 ? 'badge-success' : product.stock > 0 ? 'badge-warning' : 'badge-danger';
+        
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${product.name}</td>
+            <td>Rp ${product.price.toLocaleString('id-ID')}</td>
+            <td>${product.stock}</td>
+            <td>${product.category}</td>
+            <td><span class="badge ${statusBadge}">${status}</span></td>
+            <td style="display: flex; gap: 5px;">
+                <button class="btn btn-primary" onclick="openEditProduct(${product.id})" style="padding: 8px 12px; font-size: 12px;">Edit</button>
+                <button class="btn btn-danger" onclick="confirmDeleteProduct(${product.id})" style="padding: 8px 12px; font-size: 12px;">Hapus</button>
+            </td>
+        `;
+        tbody.appendChild(row);
+    });
+}
+
+let editingProductId = null;
+
+function openAddProduct() {
+    editingProductId = null;
+    document.getElementById('modalTitle').innerText = 'Tambah Produk';
+    document.getElementById('productForm').reset();
+    document.getElementById('productModal').classList.add('show');
+}
+
+function openEditProduct(id) {
+    const products = ProductsDB.getAll();
+    const product = products.find(p => p.id == id);
+    
+    if (!product) return;
+    
+    editingProductId = id;
+    document.getElementById('modalTitle').innerText = 'Edit Produk';
+    document.getElementById('productName').value = product.name;
+    document.getElementById('productPrice').value = product.price;
+    document.getElementById('productStock').value = product.stock;
+    document.getElementById('productCategory').value = product.category;
+    document.getElementById('productModal').classList.add('show');
+}
+
+function closeProductModal() {
+    document.getElementById('productModal').classList.remove('show');
+    editingProductId = null;
+}
+
+document.getElementById('productForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const name = document.getElementById('productName').value;
+    const price = parseFloat(document.getElementById('productPrice').value);
+    const stock = parseInt(document.getElementById('productStock').value);
+    const category = document.getElementById('productCategory').value;
+
+    if (editingProductId) {
+        ProductsDB.update(editingProductId, { name, price, stock, category });
+        showSuccessAlert('Berhasil!', 'Produk berhasil diperbarui');
+    } else {
+        ProductsDB.add({ name, price, stock, category });
+        showSuccessAlert('Berhasil!', 'Produk baru berhasil ditambahkan');
+    }
+
+    closeProductModal();
+    renderProducts();
+});
+
+function confirmDeleteProduct(id) {
+    const products = ProductsDB.getAll();
+    const product = products.find(p => p.id == id);
+    
+    if (product) {
+        showDeleteConfirm(id, 'product', () => {
+            ProductsDB.delete(id);
+            renderProducts();
+        });
+    }
+}
+
+function filterProducts() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const rows = document.querySelectorAll('#productTable tr');
+    
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(search) ? '' : 'none';
+    });
+}
+
+document.getElementById('productModal').addEventListener('click', function(e) {
+    if (e.target == this) closeProductModal();
+});
+</script>
+
+</body>
+</html>

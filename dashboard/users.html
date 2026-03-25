@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Users - POS Admin Dashboard">
+    <title>Users | POS Admin</title>
+    <link rel="stylesheet" href="./assets/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+</head>
+<body>
+
+<div class="sidebar" id="sidebar">
+    <h2>📊 Admin Panel</h2>
+    <ul>
+        <li><a href="index.html">📈 Dashboard</a></li>
+        <li><a href="pos.html">🛒 POS</a></li>
+        <li><a href="products.html">📦 Products</a></li>
+        <li><a href="users.html" class="active">👥 Users</a></li>
+        <li><a href="transaction.html">💳 Transactions</a></li>
+    </ul>    <button onclick="handleLogout()" class="btn-logout-sidebar">🚪 Logout</button></div>
+
+<div class="main">
+    <div class="navbar">
+        <div style="display: flex; gap: 10px;">
+            <button onclick="toggleSidebar()" class="hidden-desktop" title="Toggle Sidebar">☰</button>
+            <button onclick="toggleDarkMode()" title="Dark Mode">🌙</button>
+        </div>
+    </div>
+
+    <div class="content">
+        <h1>Pengguna</h1>
+
+        <div class="action-buttons">
+            <button class="btn btn-primary" onclick="openAddUser()">➕ Tambah Pengguna</button>
+        </div>
+
+        <div class="search-bar">
+            <input 
+                type="text" 
+                id="searchInput" 
+                placeholder="Cari pengguna berdasarkan nama atau email..." 
+                onkeyup="filterUsers()"
+            >
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nama</th>
+                        <th>Email</th>
+                        <th>Telepon</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="userTable">
+                    <!-- Filled by JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Add/Edit User -->
+<style>
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.5);
+        backdrop-filter: blur(2px);
+        justify-content: center;
+        align-items: center;
+    }
+    .modal.show { display: flex !important; }
+    .modal-content {
+        background-color: var(--light-bg);
+        padding: 30px;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+    body.dark .modal-content {
+        background-color: var(--dark-card);
+    }
+    .modal-content h2 {
+        margin-top: 0;
+        color: var(--light-text-primary);
+    }
+    body.dark .modal-content h2 {
+        color: var(--dark-text-primary);
+    }
+    .modal-close {
+        float: right;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+        color: var(--light-text-secondary);
+    }
+    body.dark .modal-close {
+        color: var(--dark-text-secondary);
+    }
+    .modal-buttons {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+    }
+    .modal-buttons button {
+        flex: 1;
+    }
+</style>
+
+<div id="userModal" class="modal">
+    <div class="modal-content">
+        <span class="modal-close" onclick="closeUserModal()">&times;</span>
+        <h2 id="modalTitle">Tambah Pengguna</h2>
+        
+        <form id="userForm">
+            <div class="form-group">
+                <label for="userName">Nama Lengkap</label>
+                <input type="text" id="userName" required>
+            </div>
+            <div class="form-group">
+                <label for="userEmail">Email</label>
+                <input type="email" id="userEmail" required>
+            </div>
+            <div class="form-group">
+                <label for="userPhone">Telepon</label>
+                <input type="tel" id="userPhone" required>
+            </div>
+            <div class="form-group">
+                <label for="userRole">Role</label>
+                <select id="userRole" required>
+                    <option value="">Pilih Role</option>
+                    <option value="Admin">Admin</option>
+                    <option value="Manager">Manager</option>
+                    <option value="Kasir">Kasir</option>
+                    <option value="Intern">Intern</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="userStatus">Status</label>
+                <select id="userStatus" required>
+                    <option value="Aktif">Aktif</option>
+                    <option value="Nonaktif">Nonaktif</option>
+                </select>
+            </div>
+            
+            <div class="modal-buttons">
+                <button type="button" class="btn btn-outline" onclick="closeUserModal()">Batal</button>
+                <button type="submit" class="btn btn-primary">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="./assets/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    renderUsers();
+});
+
+function renderUsers() {
+    const users = UsersDB.getAll();
+    const tbody = document.getElementById('userTable');
+    tbody.innerHTML = '';
+
+    if (users.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 30px;">Belum ada pengguna. Tambahkan pengguna baru!</td></tr>';
+        return;
+    }
+
+    users.forEach(user => {
+        const roleBadge = user.role === 'Admin' ? 'badge-primary' : user.role === 'Manager' ? 'badge-warning' : 'badge-success';
+        const statusBadge = user.status === 'Aktif' ? 'badge-success' : 'badge-primary';
+        
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${user.name}</td>
+            <td>${user.email}</td>
+            <td>${user.phone}</td>
+            <td><span class="badge ${roleBadge}">${user.role}</span></td>
+            <td><span class="badge ${statusBadge}">${user.status}</span></td>
+            <td style="display: flex; gap: 5px;">
+                <button class="btn btn-primary" onclick="openEditUser(${user.id})" style="padding: 8px 12px; font-size: 12px;">Edit</button>
+                <button class="btn btn-danger" onclick="confirmDeleteUser(${user.id})" style="padding: 8px 12px; font-size: 12px;">Hapus</button>
+            </td>
+        `;
+        tbody.appendChild(row);
+    });
+}
+
+let editingUserId = null;
+
+function openAddUser() {
+    editingUserId = null;
+    document.getElementById('modalTitle').innerText = 'Tambah Pengguna';
+    document.getElementById('userForm').reset();
+    document.getElementById('userModal').classList.add('show');
+}
+
+function openEditUser(id) {
+    const users = UsersDB.getAll();
+    const user = users.find(u => u.id == id);
+    
+    if (!user) return;
+    
+    editingUserId = id;
+    document.getElementById('modalTitle').innerText = 'Edit Pengguna';
+    document.getElementById('userName').value = user.name;
+    document.getElementById('userEmail').value = user.email;
+    document.getElementById('userPhone').value = user.phone;
+    document.getElementById('userRole').value = user.role;
+    document.getElementById('userStatus').value = user.status;
+    document.getElementById('userModal').classList.add('show');
+}
+
+function closeUserModal() {
+    document.getElementById('userModal').classList.remove('show');
+    editingUserId = null;
+}
+
+document.getElementById('userForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const name = document.getElementById('userName').value;
+    const email = document.getElementById('userEmail').value;
+    const phone = document.getElementById('userPhone').value;
+    const role = document.getElementById('userRole').value;
+    const status = document.getElementById('userStatus').value;
+
+    if (editingUserId) {
+        UsersDB.update(editingUserId, { name, email, phone, role, status });
+        showSuccessAlert('Berhasil!', 'Pengguna berhasil diperbarui');
+    } else {
+        UsersDB.add({ name, email, phone, role, status });
+        showSuccessAlert('Berhasil!', 'Pengguna baru berhasil ditambahkan');
+    }
+
+    closeUserModal();
+    renderUsers();
+});
+
+function confirmDeleteUser(id) {
+    const users = UsersDB.getAll();
+    const user = users.find(u => u.id == id);
+    
+    if (user) {
+        showDeleteConfirm(id, 'user', () => {
+            UsersDB.delete(id);
+            renderUsers();
+        });
+    }
+}
+
+function filterUsers() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const rows = document.querySelectorAll('#userTable tr');
+    
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(search) ? '' : 'none';
+    });
+}
+
+document.getElementById('userModal').addEventListener('click', function(e) {
+    if (e.target == this) closeUserModal();
+});
+</script>
+
+</body>
+</html>

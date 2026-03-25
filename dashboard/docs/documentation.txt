@@ -1,0 +1,9 @@
+INSTALLATION:
+
+1. Extract file
+2. Open index.html
+3. Tidak perlu install apa pun
+
+NOTE:
+Template ini hanya frontend (HTML, CSS, JS)
+Bisa diintegrasikan ke Laravel / backend lainnya
