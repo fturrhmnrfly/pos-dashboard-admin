@@ -19,19 +19,23 @@
         <div class="login-side-decoration">
             <div class="decoration-content">
                 <h2>Selamat Datang</h2>
-                <p>POS Admin Dashboard</p>
+                <p>Smart POS Admin Dashboard</p>
                 <div class="decoration-features">
                     <div class="feature-item">
                         <span class="feature-icon">💼</span>
-                        <span>Manajemen Produk</span>
+                        <span>Manajemen Produk Lengkap</span>
                     </div>
                     <div class="feature-item">
-                        <span class="feature-icon">👥</span>
-                        <span>Kelola Tim</span>
+                        <span class="feature-icon">👨‍💼</span>
+                        <span>Kelola Tim & Pengguna</span>
                     </div>
                     <div class="feature-item">
                         <span class="feature-icon">📊</span>
-                        <span>Laporan Penjualan</span>
+                        <span>Laporan Penjualan Real-Time</span>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-icon">🔐</span>
+                        <span>Sistem Keamanan Terjaga</span>
                     </div>
                 </div>
             </div>
@@ -41,10 +45,10 @@
         <div class="login-box">
             <div class="login-header">
                 <div class="login-logo">
-                    <span class="logo-icon">📊</span>
+                    <span class="logo-icon">🏪</span>
                 </div>
-                <h1>POS Admin</h1>
-                <p class="subtitle">Masuk ke dashboard Anda</p>
+        <h1>Smart POS Admin</h1>
+                <p class="subtitle">Kelola bisnis Anda dengan mudah dan efisien</p>
             </div>
 
             <form onsubmit="handleLogin(event)" id="loginForm">
@@ -82,8 +86,7 @@
                 </div>
 
                 <button type="submit" class="btn btn-primary btn-block btn-login" id="loginBtn">
-                    <span class="btn-text">Masuk ke Dashboard</span>
-                    <span class="btn-loader"></span>
+                    Masuk ke Dashboard
                 </button>
             </form>
 
@@ -118,8 +121,6 @@ function handleLogin(event) {
     
     const email = document.getElementById('email').value;
     const password = document.getElementById('password').value;
-    const loginBtn = document.getElementById('loginBtn');
-    const btnText = loginBtn.querySelector('.btn-text');
     
     // Validation
     if (!email || !password) {
@@ -132,23 +133,8 @@ function handleLogin(event) {
         return;
     }
     
-    // Show loading state
-    loginBtn.disabled = true;
-    btnText.style.opacity = '0';
-    loginBtn.classList.add('loading');
-    
-    // Simulate loading
-    setTimeout(() => {
-        Swal.fire({
-            icon: 'success',
-            title: 'Login Berhasil!',
-            text: `Selamat datang kembali, ${email}`,
-            confirmButtonColor: '#2563EB',
-            allowOutsideClick: false
-        }).then(() => {
-            window.location.href = 'index.html';
-        });
-    }, 1500);
+    // Langsung redirect ke dashboard
+    window.location.href = 'index.html';
 }
 
 // Handle Forgot Password
